@@ -733,7 +733,7 @@ section{position:relative;z-index:1;padding:84px 0}
   <p class="more-note"><strong>More real testimonials coming.</strong> We’re recovering 20+ years of customer feedback lost in our 2025 site rebuild. New testimonials are added here as each customer grants written permission to republish.</p>
   <div class="trust">
     <div class="t">Used by Florida Building Departments &amp; Plan Reviewers <b>since 2002</b></div>
-    <div class="t">ASCE 7-22 + FBC 8th Edition <b>current</b></div>
+    <div class="t">ASCE 7-22 + FBC 9th Edition <b>current</b></div>
     <div class="t">In-House FL P.E. Sign-and-Seal <b>available</b></div>
   </div>
 </div></section>
@@ -940,6 +940,79 @@ section{position:relative;z-index:1;padding:84px 0}
   if(!el) return;
   try{ if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
   setInterval(function(){el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.textContent=lines[i];el.style.opacity=1;},400);},3000);
+})();
+</script>
+
+<!-- ============ FBC 9th Edition launch modal ============ -->
+<!-- Shows once per visitor, ONLY Jan 1 2027 – Jun 30 2027. Closeable (X / backdrop / Esc),
+     and gently dismisses after the visitor scrolls. Add ?fbc9=preview to any URL to force it. -->
+<div id="fbc9-modal" aria-hidden="true">
+  <div class="fbc9-backdrop" data-fbc9-close></div>
+  <div class="fbc9-card" role="dialog" aria-modal="true" aria-labelledby="fbc9-h">
+    <button class="fbc9-x" type="button" aria-label="Close" data-fbc9-close>&times;</button>
+    <div class="fbc9-badge">
+      <svg viewBox="0 0 160 160" width="128" height="128" role="img" aria-label="Certified compliant with Florida Building Code 9th Edition, ASCE 7-22">
+        <defs>
+          <path id="fbc9-top" d="M 80,80 m -60,0 a 60,60 0 0 1 120,0"/>
+          <path id="fbc9-bot" d="M 22,80 a 58,58 0 0 0 116,0"/>
+          <linearGradient id="fbc9-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a376f"/><stop offset="1" stop-color="#0d1233"/></linearGradient>
+        </defs>
+        <circle cx="80" cy="80" r="78" fill="#0d1233"/>
+        <circle cx="80" cy="80" r="78" fill="none" stroke="#d4af37" stroke-width="3"/>
+        <circle cx="80" cy="80" r="63" fill="url(#fbc9-grad)" stroke="#d4af37" stroke-width="1.5"/>
+        <text font-family="Georgia,'Times New Roman',serif" font-size="10.5" font-weight="700" fill="#e8c860" letter-spacing="1.6"><textPath href="#fbc9-top" startOffset="50%" text-anchor="middle">CERTIFIED &#183; COMPLIANT</textPath></text>
+        <text font-family="Georgia,'Times New Roman',serif" font-size="10" font-weight="700" fill="#e8c860" letter-spacing="2"><textPath href="#fbc9-bot" startOffset="50%" text-anchor="middle">WINDLOADCALC.COM</textPath></text>
+        <circle cx="80" cy="50" r="14" fill="#10b981"/>
+        <path d="M 73.5,50 l 4.5,5 l 8.5,-9.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="80" y="87" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#fff" font-size="16">FBC 9TH</text>
+        <text x="80" y="103" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#fff" font-size="16">EDITION</text>
+        <text x="80" y="120" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" fill="#9fd3ff" font-size="11" letter-spacing="1.5">ASCE 7-22</text>
+      </svg>
+    </div>
+    <h2 id="fbc9-h">Now certified for the Florida Building Code, 9th Edition</h2>
+    <p>Every Florida wind-load calculator and engineering report is updated to the FBC 9th Edition &mdash; built on ASCE&nbsp;7-22, the same standard, so your numbers stay solid.</p>
+    <a class="fbc9-cta" href="/florida-wind-load-calculator/">Open the Florida calculator</a>
+    <div class="fbc9-fine">Florida accepts 9th Edition submittals now.</div>
+  </div>
+</div>
+<style>
+#fbc9-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px}
+#fbc9-modal.fbc9-show{display:flex}
+.fbc9-backdrop{position:absolute;inset:0;background:rgba(8,12,34,.62);opacity:0;transition:opacity .4s ease}
+.fbc9-card{position:relative;max-width:420px;width:100%;background:#fff;border-radius:18px;padding:30px 28px 26px;text-align:center;box-shadow:0 30px 80px rgba(8,12,34,.5);border:1px solid rgba(212,175,55,.35);opacity:0;transform:translateY(-18px) scale(.97);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+#fbc9-modal.fbc9-in .fbc9-backdrop{opacity:1}
+#fbc9-modal.fbc9-in .fbc9-card{opacity:1;transform:none}
+.fbc9-badge{margin:0 auto 4px;width:128px;height:128px}
+.fbc9-card h2{margin:8px 0 8px;font-size:21px;line-height:1.25;color:#0d1233;font-weight:800}
+.fbc9-card p{margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#3a4256}
+.fbc9-cta{display:inline-block;background:linear-gradient(135deg,#0a8f5b,#34D399);color:#fff;font-weight:700;text-decoration:none;padding:12px 26px;border-radius:10px;font-size:15px;box-shadow:0 10px 26px rgba(16,185,129,.4);transition:transform .2s ease,box-shadow .2s ease}
+.fbc9-cta:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(16,185,129,.55)}
+.fbc9-fine{margin-top:14px;font-size:12px;color:#6b7280}
+.fbc9-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:none;background:#eef1f7;border-radius:50%;font-size:22px;line-height:1;color:#555;cursor:pointer;transition:background .2s}
+.fbc9-x:hover{background:#dfe3ee;color:#111}
+@media(prefers-reduced-motion:reduce){.fbc9-backdrop,.fbc9-card{transition:none}.fbc9-card{transform:none}}
+@media(max-width:480px){.fbc9-card{padding:26px 20px 22px}.fbc9-card h2{font-size:19px}}
+</style>
+<script>
+(function(){
+  var KEY='fbc9_modal_seen_2027';
+  var qs=new URLSearchParams(location.search), preview=qs.get('fbc9')==='preview';
+  function inWindow(){var t=new Date();return t>=new Date(2027,0,1,0,0,0)&&t<=new Date(2027,5,30,23,59,59);}
+  if(!preview){ if(!inWindow())return; try{ if(localStorage.getItem(KEY))return; }catch(e){} }
+  var m=document.getElementById('fbc9-modal'); if(!m) return;
+  var done=false;
+  function open(){ m.classList.add('fbc9-show'); m.setAttribute('aria-hidden','false');
+    requestAnimationFrame(function(){requestAnimationFrame(function(){m.classList.add('fbc9-in');});});
+    document.addEventListener('keydown',onKey);
+    setTimeout(function(){window.addEventListener('scroll',onScroll,{passive:true});},700); }
+  function close(){ if(done)return; done=true; m.classList.remove('fbc9-in');
+    try{localStorage.setItem(KEY,'1');}catch(e){}
+    document.removeEventListener('keydown',onKey); window.removeEventListener('scroll',onScroll);
+    setTimeout(function(){m.classList.remove('fbc9-show');m.setAttribute('aria-hidden','true');},450); }
+  function onKey(e){ if(e.key==='Escape')close(); }
+  function onScroll(){ if(window.scrollY>60)close(); }
+  m.addEventListener('click',function(e){ if(e.target.hasAttribute('data-fbc9-close'))close(); });
+  setTimeout(open, preview?100:900);
 })();
 </script>
 </body>

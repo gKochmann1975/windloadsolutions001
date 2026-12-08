@@ -224,14 +224,14 @@ window.VelocityFinder = (function() {
         'Miami-Dade': { 
             cat1: 165, cat2: 175, cat3: 186, cat4: 195,
             authority: 'FBC 2023',
-            authorityFull: '2023 Florida Building Code',
+            authorityFull: 'Florida Building Code, 9th Edition',
             zipCount: 80,
             fips: '12086'
         },
         'Broward': { 
             cat1: 156, cat2: 170, cat3: 180, cat4: 185,
             authority: 'FBC 2023',
-            authorityFull: '2023 Florida Building Code',
+            authorityFull: 'Florida Building Code, 9th Edition',
             zipCount: 55,
             fips: '12011'
         },
@@ -3346,9 +3346,9 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
                 buildingCode: overrideData.authorityFull,
                 buildingCodeShort: overrideData.authority,
                 specialRequirement: isFBC2023 
-                    ? `${county} County - FBC 2023 Mandated Wind Speeds (Supersedes ASCE 7)`
+                    ? `${county} County - FBC 9th Edition Mandated Wind Speeds (Supersedes ASCE 7)`
                     : `${county} County - Local Jurisdiction Override (Supersedes ASCE 7)`,
-                asceEdition: isFBC2023 ? 'FBC 2023' : 'Local Jurisdiction',
+                asceEdition: isFBC2023 ? 'FBC 9th Edition' : 'Local Jurisdiction',
                 population: data.population,
                 density: data.density,
                 timezone: data.timezone,
@@ -3556,7 +3556,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
                 const marker = L.marker([velocityData.lat, velocityData.lng]).addTo(state.layerGroups.velocity);
                 
                 const overrideLabel = velocityData.isFBC2023 
-                    ? '⚠️ FBC 2023'
+                    ? '⚠️ FBC 9th Ed'
                     : velocityData.isLocalJurisdiction 
                         ? '⚠️ Local Jurisdiction'
                         : 'CSV Data';
@@ -3773,7 +3773,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
                     const marker = L.marker([velocityData.lat, velocityData.lng]).addTo(state.map);
                     
                     const overrideLabel = velocityData.isFBC2023 
-                        ? '⚠️ FBC 2023'
+                        ? '⚠️ FBC 9th Ed'
                         : velocityData.isLocalJurisdiction 
                             ? '⚠️ Local Jurisdiction'
                             : 'CSV Data';
@@ -3837,7 +3837,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
                     const marker = L.marker([velocityData.lat, velocityData.lng]).addTo(state.map);
                     
                     const overrideLabel = velocityData.isFBC2023 
-                        ? '⚠️ FBC 2023'
+                        ? '⚠️ FBC 9th Ed'
                         : velocityData.isLocalJurisdiction 
                             ? '⚠️ Local Jurisdiction'
                             : 'CSV Data';
@@ -3921,7 +3921,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
         const marker = L.marker([velocityData.lat, velocityData.lng]).addTo(state.map);
         
         const overrideLabel = velocityData.isFBC2023 
-            ? '⚠️ FBC 2023'
+            ? '⚠️ FBC 9th Ed'
             : velocityData.isLocalJurisdiction 
                 ? '⚠️ Local Jurisdiction'
                 : 'CSV Data';
@@ -4013,7 +4013,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
             if (locationData.isOverride) {
                 buildingCodeSection.style.display = 'block';
                 const badgeClass = locationData.isFBC2023 ? 'fbc-2023' : 'local-jurisdiction';
-                const badgeText = locationData.isFBC2023 ? 'FBC 2023' : 'LOCAL JURISDICTION';
+                const badgeText = locationData.isFBC2023 ? 'FBC 9th Ed' : 'LOCAL JURISDICTION';
                 buildingCodeAuthority.innerHTML = `${locationData.buildingCode} <span class="authority-badge ${badgeClass}">${badgeText}</span>`;
             } else {
                 buildingCodeSection.style.display = 'none';
@@ -4030,7 +4030,7 @@ Location: ${zipData.city}, ${zipData.state_name} (ZIP ${zip})`;
         const authorityBadge = document.getElementById('velocity-card-authority-badge');
         if (authorityBadge && locationData.isOverride) {
             const badgeClass = locationData.isFBC2023 ? 'fbc-2023' : 'local-jurisdiction';
-            const badgeText = locationData.isFBC2023 ? 'FBC 2023' : 'LOCAL JURISDICTION';
+            const badgeText = locationData.isFBC2023 ? 'FBC 9th Ed' : 'LOCAL JURISDICTION';
             authorityBadge.innerHTML = `<span class="authority-badge ${badgeClass}">${badgeText}</span>`;
         } else if (authorityBadge) {
             authorityBadge.innerHTML = '';

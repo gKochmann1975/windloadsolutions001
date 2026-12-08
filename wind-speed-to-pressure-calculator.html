@@ -56,7 +56,7 @@
         { "@type": "Question", "name": "Where does the 0.00256 constant come from?", "acceptedAnswer": { "@type": "Answer", "text": "It bundles air density and the unit conversions so that speed in mph and pressure in psf line up. It is the standard coefficient in the ASCE 7-22 velocity pressure equation for sea-level air." } },
         { "@type": "Question", "name": "Why is my code pressure different from 0.00256 times V squared?", "acceptedAnswer": { "@type": "Answer", "text": "Because that formula is only the raw airstream pressure. ASCE 7-22 adjusts it with Kz, Kzt, Kd, and Ke, then applies GCp and GCpi for the surface. A roof corner and a mid-wall panel land on very different pressures at the same wind speed." } },
         { "@type": "Question", "name": "Can I convert pressure back to a wind speed?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, rearrange it: V = square root of (q / 0.00256). It returns the speed that produces a given raw velocity pressure, but a design pressure in psf includes coefficients, so it does not convert straight back to a wind speed." } },
-        { "@type": "Question", "name": "Is this ASCE 7-22?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The constant and the velocity pressure equation are ASCE 7-22 — the standard adopted through the Florida Building Code 8th Edition and by most of the country. Our calculators apply it end to end." } }
+        { "@type": "Question", "name": "Is this ASCE 7-22?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The constant and the velocity pressure equation are ASCE 7-22 — the standard adopted through the Florida Building Code 9th Edition and by most of the country. Our calculators apply it end to end." } }
       ]
     }
     </script>
@@ -536,7 +536,7 @@ section{position:relative;z-index:1;padding:62px 0}
     <details><summary>Where does the 0.00256 constant come from?</summary><p>It bundles air density and the unit conversions so that speed in mph and pressure in psf line up. It is the standard coefficient in the ASCE 7-22 velocity pressure equation for sea-level air.</p></details>
     <details><summary>Why is my code pressure different from 0.00256&middot;V&sup2;?</summary><p>Because that formula is only the raw airstream pressure. ASCE 7-22 adjusts it with K<sub>z</sub>, K<sub>zt</sub>, K<sub>d</sub>, and K<sub>e</sub>, then applies GC<sub>p</sub> and GC<sub>pi</sub> for the surface. A roof corner and a mid-wall panel land on very different pressures at the same wind speed.</p></details>
     <details><summary>Can I convert pressure back to a wind speed?</summary><p>Yes, rearrange it: V = &radic;(q / 0.00256). It returns the speed that produces a given raw velocity pressure &mdash; but a design pressure in psf includes coefficients, so it does not convert straight back to a wind speed.</p></details>
-    <details><summary>Is this ASCE 7-22?</summary><p>Yes. The constant and the velocity pressure equation are ASCE 7-22 — the standard adopted through the Florida Building Code 8th Edition and by most of the country. Our calculators apply it end to end.</p></details>
+    <details><summary>Is this ASCE 7-22?</summary><p>Yes. The constant and the velocity pressure equation are ASCE 7-22 — the standard adopted through the Florida Building Code 9th Edition and by most of the country. Our calculators apply it end to end.</p></details>
   </div>
 </div></section>
 

@@ -127,7 +127,7 @@ const categoryData = {
                         
                         <div class="state-modules">
                             <div class="state-module">
-                                <h5>Florida Building Code (FBC 2023/2024)</h5>
+                                <h5>Florida Building Code (9th Edition)</h5>
                                 <ul>
                                     <li>Product Approval (FL#) tracking and verification</li>
                                     <li>Miami-Dade Notice of Acceptance (NOA) documentation</li>

@@ -944,7 +944,7 @@ section{position:relative;z-index:1;padding:84px 0}
 </script>
 
 <!-- ============ FBC 9th Edition launch modal ============ -->
-<!-- Shows once per visitor, ONLY Jan 1 2027 – Jun 30 2027. Closeable (X / backdrop / Esc),
+<!-- Shows once per visitor, Dec 1 2026 – Jun 30 2027. Closeable (X / backdrop / Esc),
      and gently dismisses after the visitor scrolls. Add ?fbc9=preview to any URL to force it. -->
 <div id="fbc9-modal" aria-hidden="true">
   <div class="fbc9-backdrop" data-fbc9-close></div>
@@ -997,7 +997,7 @@ section{position:relative;z-index:1;padding:84px 0}
 (function(){
   var KEY='fbc9_modal_seen_2027';
   var qs=new URLSearchParams(location.search), preview=qs.get('fbc9')==='preview';
-  function inWindow(){var t=new Date();return t>=new Date(2027,0,1,0,0,0)&&t<=new Date(2027,5,30,23,59,59);}
+  function inWindow(){var t=new Date();return t>=new Date(2026,11,1,0,0,0)&&t<=new Date(2027,5,30,23,59,59);}
   if(!preview){ if(!inWindow())return; try{ if(localStorage.getItem(KEY))return; }catch(e){} }
   var m=document.getElementById('fbc9-modal'); if(!m) return;
   var done=false;

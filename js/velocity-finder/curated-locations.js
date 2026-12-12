@@ -19,7 +19,7 @@ const CuratedLocations = (function() {
             }
         },
         '33301': { 
-            asce: 175, local: 156, jurisdiction: 'Broward County', 
+            asce: 175, local: 170, jurisdiction: 'Broward County', 
             specialRequirement: 'High-Velocity Hurricane Zone - Enhanced wind resistance standards', 
             lat: 26.1224, lng: -80.1373,
             ccRequirements: {
@@ -59,7 +59,7 @@ const CuratedLocations = (function() {
         },
         '33401': { 
             asce: 175, local: 170, jurisdiction: 'Palm Beach County', 
-            specialRequirement: 'High-Velocity Hurricane Zone - Impact resistance required', 
+            specialRequirement: 'Wind-borne debris region - Impact-resistant openings required', 
             lat: 26.7056, lng: -80.0364,
             ccRequirements: {
                 allowsNominal: true,
@@ -67,7 +67,7 @@ const CuratedLocations = (function() {
                 impactResistanceRequired: true,
                 buildingCode: 'Florida Building Code',
                 nominalFactor: 0.6,
-                specialNotes: 'HVHZ requirements apply. All glazing must meet impact standards.'
+                specialNotes: 'Wind-borne debris region (not an HVHZ county) - impact-resistant glazing or shutters required.'
             }
         },
         '33602': { 

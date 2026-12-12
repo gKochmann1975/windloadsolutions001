@@ -1028,3 +1028,6 @@ window.togglePromoCode = togglePromoCode;
 // Export for global use
 window.WindLoadCart = cart;
 window.cart = cart;
+// Expose the catalog so the cart page can price standalone fixed-price products (solar) at
+// their TRUE list price instead of the volume curve. Read-only reference — do not mutate.
+window.PRODUCT_CATALOG = PRODUCT_CATALOG;

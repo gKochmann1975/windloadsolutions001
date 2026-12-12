@@ -770,7 +770,10 @@
       function ownedMap(){ var m={},b=bucket(); if(b)(b.covered_calculators||[]).forEach(function(id){m[id]=true;}); return m; }
       function tier(){ var b=bucket(); return b?b.tier:(state.newTier||"starter"); }
       function isLive(id){ var c=P.config().catalog.filter(function(x){return x.id===id;})[0]; return !!(c&&c.live); }
-      function ownedIds(){ return Object.keys(ownedMap()); }
+      // Standalone products (solar) are off the volume curve. Even if the backend ever lists one
+      // in a bucket's covered_calculators, it must NOT inflate the owner's curve count/price.
+      function isStandalone(id){ var c=P.config().catalog.filter(function(x){return x.id===id;})[0]; return !!(c&&c.standalone); }
+      function ownedIds(){ return Object.keys(ownedMap()).filter(function(id){ return !isStandalone(id); }); }
       function selIds(){ var om=ownedMap(); return Object.keys(state.selected).filter(function(id){return !om[id]&&isLive(id);}); }
       function haveBip(){ var b=bucket(); return b?!!b.bip_included:false; }
       function bipDesired(){ return state.bipTouched?state.bip:haveBip(); }
@@ -785,11 +788,13 @@
            '<div class="cf-seg" id="aaCycle">'+["monthly","annual"].map(function(c){return '<button data-c="'+c+'" class="'+(state.cycle===c?"on":"")+'">'+(c==="annual"?"Annual":"Monthly")+(c==="annual"?'<span class="cf-save">2 mo free</span>':"")+'</button>';}).join("")+'</div></div>';
 
         h+='<div class="aa-grid"><div class="aa-main">';
-        var ownedList=P.config().catalog.filter(function(c){return om[c.id];});
+        // Standalone products (solar) bill off the volume curve on their own shop page —
+        // they are not add-to-plan curve members, so they never render on this page.
+        var ownedList=P.config().catalog.filter(function(c){return om[c.id]&&!c.standalone;});
         if(ownedList.length){ h+='<div class="aa-lab">Your '+state.cycle+' plan</div>';
           ownedList.forEach(function(c){ h+='<div class="aa-card owned"><div class="aa-brand" style="background:'+COLORS[c.id]+'">'+ICONS[c.id]+'</div><div class="aa-info"><h4>'+NAMES[c.id]+'</h4><p>'+DESC[c.id]+'</p></div><div class="aa-price"><span class="aa-inc">✓ Included</span></div></div>'; });
         }
-        var rem=P.config().catalog.filter(function(c){return !om[c.id];});
+        var rem=P.config().catalog.filter(function(c){return !om[c.id]&&!c.standalone;});
         if(rem.length){
           var stand=P.curveTotal(1,O()), addNext=Q.addNextPrice, save=Math.max(0,stand-addNext), pct=stand>0?Math.round(save/stand*100):0;
           h+='<div class="aa-lab addhdr">'+PLUS+'Add calculators — save more with each one</div>';

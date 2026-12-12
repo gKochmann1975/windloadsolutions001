@@ -1895,10 +1895,15 @@
   var P = window.WLCPricing, cart = window.cart;
   if(!P || !cart){ console.warn("[curve-flip] engine or cart missing"); return; }
 
-  var PROG = { wd:"cc_walls", mwfrs:"mwfrs", roofs:"cc_roofs", other:"cc_other_structures", specialty:"cc_specialty", open_structures:"cc_open_structures", solar:"cc_solar" };
-  var COLORS = { wd:"#06b6d4", mwfrs:"#3b82f6", roofs:"#f97316", other:"#14b8a6", specialty:"#a855f7", open_structures:"#6366f1", solar:"#fbbf24" };
-  var NAMES = { wd:"Windows, Doors & Shutters", mwfrs:"MWFRS — Whole Building", roofs:"Roofs", other:"Other Structures", specialty:"Specialty Components", open_structures:"Open Structures", solar:"Solar" };
-  var DESC = { wd:"Windows, doors & shutters", mwfrs:"Whole-building wind pressures", roofs:"Every roof shape + overhangs", other:"Signs, walls, equipment, towers", specialty:"Parapets & attached canopies", open_structures:"Free-standing canopies & free roofs", solar:"Rooftop + ground-mount PV" };
+  // Solar = two SEPARATE standalone fixed-price products (NOT on the volume curve). Distinct
+  // prefixes so cc_solar_rooftop_* and cc_solar_ground_* never collapse into one line.
+  var PROG = { wd:"cc_walls", mwfrs:"mwfrs", roofs:"cc_roofs", other:"cc_other_structures", specialty:"cc_specialty", open_structures:"cc_open_structures", solar_rooftop:"cc_solar_rooftop", solar_ground:"cc_solar_ground" };
+  var COLORS = { wd:"#06b6d4", mwfrs:"#3b82f6", roofs:"#f97316", other:"#14b8a6", specialty:"#a855f7", open_structures:"#6366f1", solar_rooftop:"#fbbf24", solar_ground:"#f59e0b" };
+  var NAMES = { wd:"Windows, Doors & Shutters", mwfrs:"MWFRS — Whole Building", roofs:"Roofs", other:"Other Structures", specialty:"Specialty Components", open_structures:"Open Structures", solar_rooftop:"Rooftop Solar", solar_ground:"Ground-Mount Solar" };
+  var DESC = { wd:"Windows, doors & shutters", mwfrs:"Whole-building wind pressures", roofs:"Every roof shape + overhangs", other:"Signs, walls, equipment, towers", specialty:"Parapets & attached canopies", open_structures:"Free-standing canopies & free roofs", solar_rooftop:"Rooftop PV arrays (§29.4.3/.4)", solar_ground:"Ground-mount PV arrays (§29.4.5)" };
+  // Solar program ids are fixed-price, billed per product_code — never folded into the curve.
+  var SOLAR_SET = { solar_rooftop:1, solar_ground:1 };
+  function isSolarProg(p){ return !!SOLAR_SET[p]; }
   var A='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   var ICONS = {
     wd:'<svg viewBox="0 0 24 24" '+A+'><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>',
@@ -1907,7 +1912,8 @@
     other:'<svg viewBox="0 0 24 24" '+A+'><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18"/><path d="M4 22h16"/><path d="M10 7h4M10 11h4M10 15h4"/></svg>',
     specialty:'<svg viewBox="0 0 24 24" '+A+'><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
     open_structures:'<svg viewBox="0 0 24 24" '+A+'><path d="M3 11l9-7 9 7"/><path d="M5 11v9"/><path d="M19 11v9"/><path d="M3 20h18"/></svg>',
-    solar:'<svg viewBox="0 0 24 24" '+A+'><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="7" y2="7"/><line x1="17" y1="17" x2="19" y2="19"/><line x1="5" y1="19" x2="7" y2="17"/><line x1="17" y1="7" x2="19" y2="5"/></svg>'
+    solar_rooftop:'<svg viewBox="0 0 24 24" '+A+'><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="7" y2="7"/><line x1="17" y1="17" x2="19" y2="19"/><line x1="5" y1="19" x2="7" y2="17"/><line x1="17" y1="7" x2="19" y2="5"/></svg>',
+    solar_ground:'<svg viewBox="0 0 24 24" '+A+'><path d="M4 11l16-3v6L4 17z"/><line x1="12" y1="9.3" x2="12" y2="21"/><line x1="6" y1="21" x2="18" y2="21"/></svg>'
   };
   // Canonical BIP brain — the two-hemisphere Lucide "brain" (matches the fa-brain used on the
   // BIP product page + the chosen mockup option), styled like the other cf-brand Lucide icons.
@@ -1918,13 +1924,25 @@
   function isLive(prog){ var c=P.config().catalog.filter(function(x){return x.id===prog;})[0]; return !!(c&&c.live); }
 
   var plan = { tier:"starter" };
+  // Derive the curve tier/cycle from the first CURVE item only — solar is fixed-price and must
+  // never set the curve tier (its code's suffix would reprice the whole curve bucket).
   (function(){ for(var i=0;i<cart.items.length;i++){ var pr=progOf(cart.items[i].productCode);
-    if(pr&&pr!=="bip"){ var parts=cart.items[i].productCode.split("_"); var t=parts[parts.length-1];
+    if(pr&&pr!=="bip"&&!isSolarProg(pr)){ var parts=cart.items[i].productCode.split("_"); var t=parts[parts.length-1];
       if(t==="starter"||t==="pro"||t==="premium") plan.tier=t; break; } } })();
-  window.cfAddCycle = window.cfAddCycle || (function(){ for(var i=0;i<cart.items.length;i++){ var p=progOf(cart.items[i].productCode); if(p&&p!=="bip") return cart.items[i].billingCycle||"annual"; } return "annual"; })();
+  window.cfAddCycle = window.cfAddCycle || (function(){ for(var i=0;i<cart.items.length;i++){ var p=progOf(cart.items[i].productCode); if(p&&p!=="bip"&&!isSolarProg(p)) return cart.items[i].billingCycle||"annual"; } return "annual"; })();
 
+  // Curve buckets EXCLUDE solar — solar is standalone fixed-price and must never add to the
+  // program count (that would reprice the other calculators on the curve).
   function bucketProgs(cycle){ var seen={}, out=[]; cart.items.forEach(function(it){ var p=progOf(it.productCode);
-    if(p&&p!=="bip"&&(it.billingCycle||"annual")===cycle&&!seen[p]){ seen[p]=1; out.push(p); } }); return out; }
+    if(p&&p!=="bip"&&!isSolarProg(p)&&(it.billingCycle||"annual")===cycle&&!seen[p]){ seen[p]=1; out.push(p); } }); return out; }
+  // Solar lines: one per distinct solar product_code in the cart for this cycle, priced at the
+  // TRUE catalog list price (monthly or annual) — not the curve.
+  var CAT = window.PRODUCT_CATALOG || {};
+  function solarLines(cycle){ var seen={}, out=[]; cart.items.forEach(function(it){ var p=progOf(it.productCode);
+    if(p&&isSolarProg(p)&&(it.billingCycle||"annual")===cycle&&!seen[it.productCode]){ seen[it.productCode]=1; out.push(it.productCode); } }); return out; }
+  function solarPrice(code, cycle){ var c=CAT[code]||{}; var v=(cycle==="annual")?c.annualPrice:c.monthlyPrice; return (typeof v==="number")?v:0; }
+  function solarSubtotal(cycle){ return solarLines(cycle).reduce(function(s,code){ return s+solarPrice(code,cycle); },0); }
+  function anySolar(){ return solarLines("annual").length>0 || solarLines("monthly").length>0; }
   function cartHasBip(){ return cart.items.some(function(it){ return progOf(it.productCode)==="bip"; }); }
   // BIP-free is MEMBERSHIP-based (mirrors the backend): a bucket makes BIP free iff its program
   // set is a superset of all live programs OR of the original-5 set. NOT a count >= liveCount test
@@ -1964,10 +1982,29 @@
                :'<div style="background:#eff6ff;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><span style="color:#1e40af;font-weight:500;">Monthly Total (recurring)</span><span style="color:#1e40af;font-size:1.2rem;font-weight:700;">'+money(total)+'/mo</span></div>';
     return '<div class="cart-section '+(isA?"annual-section":"monthly-section")+'" style="margin-bottom:24px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid '+(isA?"#10b981":"#3b82f6")+';">'+head+badge+'</div><div class="cart-items">'+progs.map(function(p){return renderItem(p,cycle,progs.length);}).join("")+'</div>'+box+'</div>';
   }
+  // Solar is fixed-price, so (unlike the curve) each line shows its real dollar price.
+  function solarName(code){ var p=progOf(code); var t=(code.split("_").pop()||""); return (NAMES[p]||"Solar")+" — "+(t.charAt(0).toUpperCase()+t.slice(1)); }
+  function solarSection(cycle){
+    var lines=solarLines(cycle); if(!lines.length) return "";
+    var isA=cycle==="annual";
+    var rows=lines.map(function(code){ var prog=progOf(code);
+      return '<div class="cart-item" style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">'+
+        '<div style="flex:1;display:flex;align-items:center;"><div class="cf-brand" style="background:'+COLORS[prog]+'">'+ICONS[prog]+'</div>'+
+          '<div><h4 style="margin:0;color:#1f2937;font-size:1rem;">'+solarName(code)+'</h4>'+
+            '<div style="font-size:0.82rem;color:#64748b;font-weight:600;margin-top:3px;">Fixed price · billed separately</div></div></div>'+
+        '<div style="text-align:right;"><div style="font-weight:700;color:#1f2937;font-size:1.05rem;">'+money(solarPrice(code,cycle))+(isA?"/yr":"/mo")+'</div>'+
+          '<button onclick="cfRemoveSolar(\''+code+'\')" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:0.85rem;padding:4px 8px;"><i class="fas fa-trash"></i> Remove</button></div></div>';
+    }).join("");
+    var sub=solarSubtotal(cycle);
+    var box='<div style="background:#fffbeb;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;"><span style="color:#92400e;font-weight:500;">Solar '+(isA?"Annual":"Monthly")+' Total</span><span style="color:#92400e;font-size:1.2rem;font-weight:700;">'+money(sub)+(isA?"":"/mo")+'</span></div>';
+    return '<div class="cart-section" style="margin-bottom:24px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #f59e0b;"><i class="fas fa-sun" style="color:#f59e0b;"></i><h3 style="margin:0;font-size:1rem;color:#1f2937;">Solar — '+(isA?"Annual":"Monthly")+'</h3><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:4px;font-size:0.75rem;font-weight:600;">Fixed price</span></div><div class="cart-items">'+rows+'</div>'+box+'</div>';
+  }
   function render(){
     var host=document.getElementById("cart-items-container"); if(!host) return;
     var aP=bucketProgs("annual"), mP=bucketProgs("monthly"), hasBip=cartHasBip();
-    if(!aP.length && !mP.length && !hasBip){
+    var aS=solarLines("annual"), mS=solarLines("monthly");
+    var solarAnnual=solarSubtotal("annual"), solarMonthly=solarSubtotal("monthly");
+    if(!aP.length && !mP.length && !hasBip && !aS.length && !mS.length){
       host.innerHTML='<div style="text-align:center;padding:40px 20px;color:#64748b;"><i class="fas fa-shopping-cart" style="font-size:3rem;margin-bottom:1rem;opacity:.3;"></i><p style="font-size:1.1rem;margin-bottom:1rem;">Your cart is empty</p><p style="color:#aeb8cf">Add calculators from “Complete Your Toolkit” →</p></div>';
       renderUpsell(); return;
     }
@@ -1975,14 +2012,17 @@
     var monthlyTotal=mP.length?P.curveTotal(mP.length, O("monthly")):0;
     var mixed=aP.length&&mP.length;
     var bipDue=(hasBip&&!anyComplete())?P.bipPrice(O(mP.length?"monthly":"annual")):0;
-    var dueToday=annualTotal+monthlyTotal+bipDue;
+    var dueToday=annualTotal+monthlyTotal+bipDue+solarAnnual+solarMonthly;
 
-    var h=section("annual")+section("monthly");
+    var h=section("annual")+section("monthly")+solarSection("annual")+solarSection("monthly");
     if(mixed) h+='<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:12px;padding:14px 16px;margin:4px 0 16px;color:#78350f;font-size:.9rem;line-height:1.5;"><strong style="color:#92400e;">Two-step checkout:</strong> annual ('+money(annualTotal)+') is charged first, then monthly ('+money(monthlyTotal)+'/mo). Both on the same account — separate renewal dates (two buckets).</div>';
+    if(aS.length||mS.length) h+='<div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;border-radius:12px;padding:14px 16px;margin:4px 0 16px;color:#78350f;font-size:.9rem;line-height:1.5;"><strong style="color:#92400e;">Solar is billed separately:</strong> each solar calculator is a standalone fixed-price subscription (not part of the volume-bundle), so it checks out as its own step.</div>';
 
     h+='<div class="cart-summary" style="background:linear-gradient(135deg,#1e3a5f,#0f172a);border-radius:12px;padding:24px;margin-top:20px;color:white;"><h3 style="margin:0 0 16px 0;font-size:1.1rem;color:#94a3b8;"><i class="fas fa-receipt"></i> Order Summary</h3>';
     if(aP.length) h+='<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#94a3b8;"><span>'+aP.length+' annual calculator'+(aP.length>1?"s":"")+' (upfront)</span><span>'+money(annualTotal)+'</span></div>';
     if(mP.length) h+='<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#94a3b8;"><span>'+mP.length+' monthly calculator'+(mP.length>1?"s":"")+' (first month)</span><span>'+money(monthlyTotal)+'</span></div>';
+    if(aS.length) h+='<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#94a3b8;"><span>'+aS.length+' solar (annual, fixed)</span><span>'+money(solarAnnual)+'</span></div>';
+    if(mS.length) h+='<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#94a3b8;"><span>'+mS.length+' solar (monthly, fixed)</span><span>'+money(solarMonthly)+'</span></div>';
     if(bipDue>0) h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#5eead4;"><span>BIP full access</span><span style="display:flex;align-items:center;gap:12px;">'+money(bipDue)+'<button onclick="cfBip()" title="Remove BIP full access" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:.8rem;padding:0;white-space:nowrap;"><i class="fas fa-trash"></i> Remove</button></span></div>';
     if(anyComplete()) h+='<div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#4ade80;"><span>BIP full access</span><span>FREE (Complete)</span></div>';
     h+='<div style="display:flex;justify-content:space-between;padding-top:16px;border-top:1px solid rgba(255,255,255,0.2);font-size:1.4rem;font-weight:700;"><span>Total Due Today</span><span style="color:#4ade80;">'+money(dueToday)+'</span></div>';
@@ -2003,7 +2043,9 @@
     var host=document.getElementById("upsell-recommendations"); if(!host) return;
     var addCycle=window.cfAddCycle||"annual";
     var inCart={}; ["annual","monthly"].forEach(function(cy){ bucketProgs(cy).forEach(function(p){ inCart[p]=1; }); });
-    var remaining=P.config().catalog.filter(function(c){ return !inCart[c.id]; });
+    // Exclude solar (standalone fixed-price) from the volume-curve upsell — it's bought on its
+    // own shop page, not added to the bundle, so it must never show a curve "+ Add / Soon" price.
+    var remaining=P.config().catalog.filter(function(c){ return !inCart[c.id] && !c.standalone; });
     var Nt=bucketProgs(addCycle).length, addNext=P.addNext(Nt, O(addCycle));
     var standalone=P.curveTotal(1, O(addCycle));            // price of one calc on its own
     var save=Math.max(0, standalone-addNext), pct=standalone>0?Math.round(save/standalone*100):0;
@@ -2032,13 +2074,48 @@
   // ---- mutations (via shopping-cart.js data layer) ----
   window.cfAdd=function(prog){ if(!isLive(prog)) return; cart.addItem(PROG[prog]+"_"+plan.tier, window.cfAddCycle||"annual"); };
   window.cfRemove=function(prog,cycle){ cart.items=cart.items.filter(function(it){ return !(progOf(it.productCode)===prog && (it.billingCycle||"annual")===cycle); }); cart.saveCart(); };
+  window.cfRemoveSolar=function(code){ cart.items=cart.items.filter(function(it){ return it.productCode!==code; }); cart.saveCart(); };
   window.cfBip=function(){ if(cartHasBip()){ cart.items=cart.items.filter(function(it){ return progOf(it.productCode)!=="bip"; }); cart.saveCart(); } else { cart.addItem("bip_"+plan.tier, window.cfAddCycle||"annual"); } };
+
+  // ---- solar checkout: standalone fixed-price product, billed per product_code ----
+  // Each solar calculator is its own subscription, so we check out ONE now and keep any others
+  // (and any curve calcs) in the cart for a guided next step — same two-step pattern as
+  // annual/monthly. Uses the per-product guest-checkout endpoint (the path product codes are
+  // billed through). REQUIRES the backend to recognize the cc_solar_* codes + Stripe prices.
+  window.cfDoSolarCheckout = async function(token, email, lines){
+    try{
+      if(!lines || !lines.length){ alert("Your cart is empty."); return; }
+      var first=lines[0];
+      if(lines.length>1){
+        if(!confirm("Each solar calculator is a separate fixed-price subscription.\n\nWe'll set up "+solarName(first.code)+" now; the rest stay in your cart for a quick next step.\n\nContinue?")) return;
+      }
+      var headers={ "Content-Type":"application/json" }; if(token) headers["Authorization"]="Bearer "+token;
+      var body={ product_code:first.code, billing_cycle:first.cycle,
+                 success_url:"https://windloadcalc.com/checkout-success.html",
+                 cancel_url:"https://windloadcalc.com/checkout-cancelled.html" };
+      if(email) body.email=email;
+      var resp=await fetch(CHECKOUT_API_URL+"/api/subscriptions/checkout-guest",{ method:"POST", headers:headers, body:JSON.stringify(body) });
+      var data=null; try{ data=await resp.json(); }catch(e){}
+      var url=data && (data.checkout_url || data.url || data.session_url);
+      if(url){ window.location.href=url; return; }
+      throw new Error((data&&(data.error||data.message))||("Checkout failed ("+(resp&&resp.status)+")"));
+    }catch(err){ alert(err.message||"Solar checkout could not start. Please try again."); }
+  };
 
   // ---- curve checkout (auth-token gate preserved via proceedToStripeCheckout) ----
   window.cfDoCurveCheckout = async function(token, email){
     try{
+      // Solar is fixed-price, billed per product_code — NOT on the curve. If the cart has no
+      // curve calculators, check out the solar product(s) via the per-product path instead of
+      // posting an empty/solar id to checkout-curve. If the cart ALSO has curve calcs, the curve
+      // checks out first (below) and solar stays in the cart for a guided next step.
+      var _solarLines = solarLines("annual").map(function(c){return {code:c,cycle:"annual"};})
+                         .concat(solarLines("monthly").map(function(c){return {code:c,cycle:"monthly"};}));
       var cy=bucketProgs("annual").length?"annual":"monthly", progs=bucketProgs(cy), hasBip=cartHasBip(), bipFree=P.bipIsFree(progs);
-      if(!progs.length && !hasBip){ alert("Your cart is empty."); return; }
+      if(!progs.length && !hasBip){
+        if(_solarLines.length){ return await window.cfDoSolarCheckout(token, email, _solarLines); }
+        alert("Your cart is empty."); return;
+      }
       // Two-bucket model: annual and monthly are separate subscriptions, so a mixed cart is
       // two checkouts. Do the annual plan first; the monthly plan stays in the cart for a
       // guided second step (never silently dropped).

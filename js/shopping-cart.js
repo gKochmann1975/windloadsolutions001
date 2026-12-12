@@ -195,14 +195,59 @@ const PRODUCT_CATALOG = {
         features: ['Free-standing canopies & free roofs', 'Up to 10 users', 'Unlimited calculations', 'Phone support · custom branding']
     },
 
-    // Future products (coming soon)
-    'cc_solar_starter': {
-        name: 'Solar Panels Calculator - Starter',
-        shortName: 'Solar Starter',
+    // Solar = TWO separate STANDALONE products (Greg 2026-11-27), priced OFF the volume
+    // curve at their own fixed differential ladders. Annual = round(monthly×0.8)×12 (the
+    // house "Save 20%, clean ×12" convention). Keep in sync with shop/solar-rooftop.html,
+    // shop/solar-ground.html, Stripe, and the prod DB. NO comingSoon flag = sellable.
+    // Rooftop PV — §29.4.3 tilted + §29.4.4 flush/parallel. 59 / 99 / 249 per month.
+    'cc_solar_rooftop_starter': {
+        name: 'Rooftop Solar Calculator - Starter',
+        shortName: 'Rooftop Solar Starter',
         category: 'calculator',
-        monthlyPrice: 35,
-        annualPrice: 336,
-        comingSoon: true
+        monthlyPrice: 59,
+        annualPrice: 564,
+        features: ['Rooftop PV wind + snow loads (§29.4.3/.4)', '1 user', '100 calculations/month', 'Permit-ready Engineering Reports']
+    },
+    'cc_solar_rooftop_pro': {
+        name: 'Rooftop Solar Calculator - Pro',
+        shortName: 'Rooftop Solar Pro',
+        category: 'calculator',
+        monthlyPrice: 99,
+        annualPrice: 948,
+        features: ['Rooftop PV wind + snow loads (§29.4.3/.4)', 'Up to 5 users', '500 calculations/month', 'Multi-array projects · priority support']
+    },
+    'cc_solar_rooftop_premium': {
+        name: 'Rooftop Solar Calculator - Premium',
+        shortName: 'Rooftop Solar Premium',
+        category: 'calculator',
+        monthlyPrice: 249,
+        annualPrice: 2388,
+        features: ['Rooftop PV wind + snow loads (§29.4.3/.4)', 'Up to 10 users', 'Unlimited calculations', 'Phone support · custom branding']
+    },
+    // Ground-Mount PV — §29.4.5. 99 / 169 / 429 per month.
+    'cc_solar_ground_starter': {
+        name: 'Ground-Mount Solar Calculator - Starter',
+        shortName: 'Ground Solar Starter',
+        category: 'calculator',
+        monthlyPrice: 99,
+        annualPrice: 948,
+        features: ['Ground-mount PV wind + snow loads (§29.4.5)', '1 user', '100 calculations/month', 'Permit-ready Engineering Reports']
+    },
+    'cc_solar_ground_pro': {
+        name: 'Ground-Mount Solar Calculator - Pro',
+        shortName: 'Ground Solar Pro',
+        category: 'calculator',
+        monthlyPrice: 169,
+        annualPrice: 1620,
+        features: ['Ground-mount PV wind + snow loads (§29.4.5)', 'Up to 5 users', '500 calculations/month', 'Multi-array projects · priority support']
+    },
+    'cc_solar_ground_premium': {
+        name: 'Ground-Mount Solar Calculator - Premium',
+        shortName: 'Ground Solar Premium',
+        category: 'calculator',
+        monthlyPrice: 429,
+        annualPrice: 4116,
+        features: ['Ground-mount PV wind + snow loads (§29.4.5)', 'Up to 10 users', 'Unlimited calculations', 'Phone support · custom branding']
     }
 };
 

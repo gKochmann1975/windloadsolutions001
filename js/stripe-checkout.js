@@ -21,6 +21,15 @@ const PRODUCT_CODES = {
     'cc_solar': 'C&C Solar Bundle',
     'cc_projections': 'C&C Projections Bundle',
 
+    // Solar — two separate standalone products (Rooftop §29.4.3/.4, Ground §29.4.5).
+    // Codes must match shopping-cart.js PRODUCT_CATALOG + the backend product map + Stripe.
+    'cc_solar_rooftop_starter': 'Rooftop Solar - Starter',
+    'cc_solar_rooftop_pro': 'Rooftop Solar - Pro',
+    'cc_solar_rooftop_premium': 'Rooftop Solar - Premium',
+    'cc_solar_ground_starter': 'Ground-Mount Solar - Starter',
+    'cc_solar_ground_pro': 'Ground-Mount Solar - Pro',
+    'cc_solar_ground_premium': 'Ground-Mount Solar - Premium',
+
     // MWFRS
     'mwfrs': 'MWFRS Complete',
 

@@ -38,7 +38,11 @@
       { id: "other", name: "Other Structures",              live: true },
       { id: "specialty", name: "Specialty Components",      live: true },
       { id: "open_structures", name: "Open Structures",     live: true },
-      { id: "solar", name: "Solar Panels",                  live: false }
+      // Solar = TWO standalone products sold at FIXED prices via the shop/cart, intentionally
+      // NOT volume-curve members (Greg 2026-11-27). live:false keeps them out of the curve
+      // count, Complete, and the BIP-free superset — their prices live in shopping-cart.js.
+      { id: "solar_rooftop", name: "Rooftop Solar",         live: false, standalone: true },
+      { id: "solar_ground",  name: "Ground-Mount Solar",    live: false, standalone: true }
     ]
     // NOTE (2026-11-23, HELD): open_structures is live program #6 so the site's program
     // count matches the backend. This MUST deploy in lockstep with the backend going to 6 —

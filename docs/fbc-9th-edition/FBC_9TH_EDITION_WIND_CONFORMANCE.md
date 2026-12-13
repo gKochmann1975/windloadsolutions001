@@ -2,7 +2,7 @@
 
 _Written for: the WindLoad Solutions team and future sessions verifying FBC conformance._
 
-**Last verified:** 2026-12-12
+**Last verified:** 2026-12-13
 **Code edition:** 2026 Florida Building Code, **Building, Ninth Edition (FLBC)** — ICC Digital Codes, Version Jul 2026.
 **Scope of this document:** the HVHZ county wind speeds that the FBC pins (Miami-Dade, Broward), how our engines use them, and what has / has not been verified against the code text.
 
@@ -55,6 +55,27 @@ Corroboration for Cat II: Miami-Dade County Building Official memo (Jan 26, 2024
 - Shipped live: `windloadsolutions001` repo, `main`, commit `f6375fd` (pushed 2026-12-12).
 - Root monorepo copy synced: commit `9e09a95` on branch `deploy/pod-footer`.
 
+### §1620.3 Exposure C — ENFORCED (shipped 2026-12-13)
+- **Rule:** in the HVHZ (Miami-Dade & Broward) Exposure Category B is not permitted; buildings
+  are Exposure C unless Exposure D applies. Forcing B→C is always conservative (higher loads),
+  so the backstop can never under-design; C and D pass through untouched.
+- **Server backstop (authoritative):** `webapp/flask_app/calc_api.py` has a `@calc_bp.before_request`
+  hook (`_hvhz_exposure_backstop`) that forces Exposure B→C on **every** POST to the calc blueprint
+  — windows/doors, MWFRS, roof, open structures, signs, solar, towers, walls, parapet, canopy,
+  equipment, chimney, pole, tanks, mwfrs-envelope, their reports, and the generic exports
+  (including the nested `project.exposure` export shape). A direct POST or a stale tab cannot
+  bypass it. Location is a **conservative union** of the client-supplied county and every 5-digit
+  ZIP in the project address (resolved via `usps_zip_codes.csv`), so a stray ZIP-shaped street
+  number can only ever add an HVHZ match, never hide one.
+- **Client guard:** the shared velocity finder `calc-velocity.js` disables the Exposure B card and
+  shows an amber §1620.3 note when the finder resolves an HVHZ county, and clears that lock on
+  New project. Live calc bodies (roof, MWFRS, MWFRS-envelope, open-structures, the workflow
+  calculators) now send county + project_address so the server backstop fires on a plain recalc.
+- **Verified 2026-12-13:** 12 helper cases + the nested-export shape against the real 33,783-ZIP
+  database all correct (Broward/Miami/Homestead B→C, D & C untouched, glued `FL33301` and ZIP+4
+  forced, non-HVHZ Orlando keeps B, no-location keeps B).
+- **Deployed:** `windload-webapp` repo, branch `feat/flask-migration`, commit `d82f0bc` (calc.windloadcalc.com).
+
 ---
 
 ## 3. Scope boundaries — what §1620 does and does NOT cover
@@ -69,8 +90,9 @@ Corroboration for Cat II: Miami-Dade County Building Official memo (Jan 26, 2024
 
 ## 4. Open follow-ups (not yet verified)
 
-- [ ] **§1620.3 Exposure C** — confirm the engine defaults HVHZ projects to Exposure C (unless D),
-  and that the UI/report reflect it.
+- [x] **§1620.3 Exposure C** — ENFORCED 2026-12-13 (see section 2): server `before_request`
+  backstop forces B→C across all calculators + exports; client guard disables Exposure B. Shipped
+  `feat/flask-migration` `d82f0bc`.
 - [ ] **Wind-borne debris / impact trigger** — confirm our impact-glazing logic matches the FBC
   trigger (within 1 mi of coast where Vult ≥ 130/140 mph, etc.).
 - [ ] **FBC Residential (FBCR) R301** — if we serve 1–2 family dwellings, confirm the residential

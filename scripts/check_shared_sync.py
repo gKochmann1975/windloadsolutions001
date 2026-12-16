@@ -65,16 +65,23 @@ PROD_REF = {
 }
 
 
+def _normalize_newlines(data: bytes) -> bytes:
+    """Strip every CR so CRLF, lone CR, and the Windows double-CR artifact (CR-CR-LF)
+    all collapse to the same plain-LF content. Without this the raw-byte hash flags a
+    pure line-ending difference as a content drift: `git checkout <ref> -- <file>` on a
+    CRLF blob with core.autocrlf writes CR-CR-LF to the working tree, which looks BEHIND
+    prod even though `git diff` (which normalizes) reports the file unchanged. We compare
+    logical content, not byte-exact line endings, so that false alarm can't happen."""
+    return data.replace(b"\r", b"")
+
+
 def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha256(_normalize_newlines(data)).hexdigest()
 
 
 def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        return sha256_bytes(f.read())
 
 
 def prod_blob_hash(repo_dir: Path, ref: str, name: str):
@@ -106,8 +113,9 @@ def classify(name: str, wh: str, bh: str) -> str:
         # Both production branches already agree -> any local mismatch is stale
         # local checkouts, not a shippable drift.
         return (f"PRODUCTION already agrees -- webapp {w_state}, backend {b_state}; "
-                f"stale local checkout(s), NOT a real drift. Update your branch "
-                f"(git checkout {PROD_REF['webapp']} -- {name}); do NOT copy one stale local over the other")
+                f"stale local checkout(s), NOT a real drift. Refresh the behind copy from prod "
+                f"(git -C webapp show {PROD_REF['webapp']}:{name} > webapp/{name}, or the backend/origin/main equivalent); "
+                f"do NOT copy one stale local over the other")
     # Production copies themselves differ -> a real divergence; name the authority.
     return (f"production copies DIFFER -- webapp {w_state}, backend {b_state}; "
             f"sync both to the intended production version, then redeploy the lagging service")

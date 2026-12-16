@@ -14,6 +14,22 @@ memory warns about. This script is the tripwire: it fails (exit 1) the moment
 any shared file differs between the two repos, so a pre-commit hook can block
 the commit before drift ships.
 
+Reading the result (IMPORTANT — do not guess the fix by mtime)
+--------------------------------------------------------------
+The working tree is often on a STALE feature branch, so "which copy is newer by
+file modification time" is NOT a reliable source of truth: a local copy can be
+newer by mtime yet BEHIND production, and BOTH local copies can be stale at once.
+A past session was misled by an mtime "newer=" hint and nearly deployed a stale
+copy over a correct one.
+
+So on drift this script grounds each copy against the branch that actually serves
+production for its repo (webapp -> origin/feat/flask-migration, backend ->
+origin/main) and tells you which local copy matches production and which is behind.
+When BOTH production copies already agree, the mismatch is purely stale local
+checkouts — update your branch, never copy one stale local over the other.
+(The production comparison needs the origin refs to be present locally; it is
+best-effort and degrades to a neutral message offline, never an mtime verdict.)
+
 Usage
 -----
     python scripts/check_shared_sync.py          # report + exit code
@@ -23,6 +39,7 @@ Paths are resolved relative to THIS file, so it works from any working dir.
 """
 
 import hashlib
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,13 +57,60 @@ ROOT = Path(__file__).resolve().parent.parent
 WEBAPP = ROOT / "webapp"
 BACKEND = ROOT / "backend"
 
+# The branch that actually serves production for each repo. The working tree is
+# usually NOT on this branch, which is the whole point: compare against it.
+PROD_REF = {
+    "webapp": "origin/feat/flask-migration",   # calc.windloadcalc.com (paid)
+    "backend": "origin/main",                  # api.windloadcalc.com (free/API)
+}
 
-def sha256(path: Path) -> str:
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def prod_blob_hash(repo_dir: Path, ref: str, name: str):
+    """sha256 of <name> at <ref> in repo_dir, or None if the ref/blob isn't
+    available locally (offline, unfetched, or file absent on that branch)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo_dir), "show", f"{ref}:{name}"],
+            capture_output=True,
+        )
+        if out.returncode != 0:
+            return None
+        return sha256_bytes(out.stdout)
+    except Exception:
+        return None
+
+
+def classify(name: str, wh: str, bh: str) -> str:
+    """Describe a drift against production instead of by mtime."""
+    wp = prod_blob_hash(WEBAPP, PROD_REF["webapp"], name)
+    bp = prod_blob_hash(BACKEND, PROD_REF["backend"], name)
+    if wp is None or bp is None:
+        return ("copies differ -- ground against production before copying "
+                "(origin/feat/flask-migration for webapp, origin/main for backend); "
+                "do NOT pick by mtime")
+    w_state = "matches prod" if wh == wp else "BEHIND prod"
+    b_state = "matches prod" if bh == bp else "BEHIND prod"
+    if wp == bp:
+        # Both production branches already agree -> any local mismatch is stale
+        # local checkouts, not a shippable drift.
+        return (f"PRODUCTION already agrees -- webapp {w_state}, backend {b_state}; "
+                f"stale local checkout(s), NOT a real drift. Update your branch "
+                f"(git checkout {PROD_REF['webapp']} -- {name}); do NOT copy one stale local over the other")
+    # Production copies themselves differ -> a real divergence; name the authority.
+    return (f"production copies DIFFER -- webapp {w_state}, backend {b_state}; "
+            f"sync both to the intended production version, then redeploy the lagging service")
 
 
 def main() -> int:
@@ -61,26 +125,22 @@ def main() -> int:
             problems.append(name)
             rows.append((name, "MISSING", f"webapp:{'y' if wp.exists() else 'n'} backend:{'y' if bp.exists() else 'n'}"))
             continue
-        wh, bh = sha256(wp), sha256(bp)
+        wh, bh = sha256_file(wp), sha256_file(bp)
         if wh == bh:
             rows.append((name, "ok", wh[:12]))
         else:
             problems.append(name)
-            # Newer mtime is the likely source of truth — surface it so the
-            # fix direction is obvious.
-            newer = "webapp" if wp.stat().st_mtime >= bp.stat().st_mtime else "backend"
-            rows.append((name, "DRIFT", f"newer={newer}"))
+            rows.append((name, "DRIFT", classify(name, wh, bh)))
 
     if problems:
         print("SHARED-FILE SYNC CHECK: FAIL", file=sys.stderr)
         for name, status, detail in rows:
             if status != "ok":
-                print(f"  [{status}] {name}  ({detail})", file=sys.stderr)
+                print(f"  [{status}] {name}", file=sys.stderr)
+                print(f"      {detail}", file=sys.stderr)
         print("", file=sys.stderr)
         print("  webapp/ and backend/ must hold byte-identical copies of these files.", file=sys.stderr)
-        print("  Copy the correct version over the stale one, e.g.:", file=sys.stderr)
-        for name in problems:
-            print(f"    Copy-Item backend/{name} webapp/{name}   # or the reverse", file=sys.stderr)
+        print("  Fix direction comes from the per-file note above -- NOT from file mtime.", file=sys.stderr)
         return 1
 
     if not quiet:

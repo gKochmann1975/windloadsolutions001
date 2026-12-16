@@ -45,12 +45,30 @@ from pathlib import Path
 
 # These files are maintained as identical copies in webapp/ and backend/.
 # Keep this list in sync with the project's "duplicated velocity engine" note.
+# Scope: the wind-velocity data/engine + every C&C / MWFRS pressure engine that
+# the FREE (backend) and PAID (webapp) calculators both run, plus their shared
+# base/helper modules. If free and paid run the same ASCE math, the file belongs
+# here so the two copies can never silently disagree on a number. (The 2026-12-15
+# roof-engine drift -- free flat/gable/hip lagging the paid book-verified versions
+# -- shipped precisely because the roof engines were NOT on this list.)
+# Do NOT add config.py: it is intentionally per-service (URLs vs backend settings).
 SHARED_FILES = [
+    # wind-velocity data + engine
     "usps_zip_data.py",
     "velocity_finder_core.py",
     "usps_zip_codes.csv",
     "florida_data.py",
+    # shared base / helper modules
+    "asce7_22_cc_base.py",
+    "asce7_22_ground_elevation.py",
+    "asce7_22_topographic.py",
+    # C&C pressure engines
     "asce7_22_cc_windows_doors.py",
+    "asce7_22_cc_roofs_flat.py",
+    "asce7_22_cc_roofs_gable.py",
+    "asce7_22_cc_roofs_hip.py",
+    # MWFRS pressure engine
+    "asce7_22_mwfrs_directional.py",
 ]
 
 ROOT = Path(__file__).resolve().parent.parent
